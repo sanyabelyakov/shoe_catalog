@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Моя обувь</title>
+<meta name="theme-color" content="#f2f4f7" id="metaTheme">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --text:#17181c; --muted:#6b7280;
+  --accent:#ff6b3d; --danger:#e5484d; --line:rgba(0,0,0,.08);
+  --top:rgba(242,244,247,.86); --chip:rgba(0,0,0,.06);
+  --shadow:0 10px 30px rgba(16,24,40,.10); --radius:20px;
+}
+html[data-theme=dark]{
+  --bg:#0e1013; --card:#171a20; --text:#f2f3f5; --muted:#98a0ab;
+  --line:rgba(255,255,255,.08); --top:rgba(14,16,19,.82);
+  --chip:rgba(255,255,255,.09); --shadow:0 10px 30px rgba(0,0,0,.55);
+}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s;overscroll-behavior-y:none}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+img{display:block}
+.view{display:none}
+.view.on{display:block}
+
+.topbar{position:sticky;top:0;z-index:20;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
+  background:var(--top);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line)}
+.topbar-row{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:22px;font-weight:800;letter-spacing:-.02em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:19px;flex:none}
+.search{margin-top:10px;position:relative}
+.search input{width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);outline:none}
+main{padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 110px)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .15s}
+.card:active{transform:scale(.97)}
+.card .ph{aspect-ratio:4/3;background:var(--chip);display:grid;place-items:center;font-size:34px}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .body{padding:12px 14px 14px}
+.card .name{font-weight:700;font-size:15px;line-height:1.25}
+.card .meta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.chip.loc{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:15px;line-height:1.5}
+.empty .big{font-size:44px;margin-bottom:12px}
+
+.fab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  width:60px;height:60px;border-radius:22px;background:var(--accent);color:#fff;font-size:30px;
+  box-shadow:0 12px 28px rgba(255,107,61,.45);z-index:25;display:grid;place-items:center}
+.fab:active{transform:scale(.94)}
+
+#view-detail{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;display:none}
+#view-detail.on{display:block}
+.dbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:var(--top);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.dbar .title{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.dbody{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--radius);-webkit-overflow-scrolling:touch}
+.gallery:empty{display:none}
+.gallery img{flex:none;width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);scroll-snap-align:center;background:var(--chip)}
+.sec{margin-top:22px}
+.sec h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.where{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
+  font-size:19px;font-weight:600;line-height:1.45;word-break:break-word}
+.notes{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);line-height:1.5;white-space:pre-wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:var(--chip)}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);
+  font-weight:600;text-align:center;margin-top:10px}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(255,107,61,.4)}
+.btn.danger{color:var(--danger)}
+
+.modal{position:fixed;inset:0;z-index:40;display:none}
+.modal.on{display:block}
+.modal .veil{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--card);
+  border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 24px);
+  animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%)}to{transform:translateY(0)}}
+.sheet h2{font-size:19px;font-weight:800;margin:14px 0 16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea{width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--bg);outline:none}
+.field textarea{min-height:80px;resize:vertical}
+.filebtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:14px;
+  border:1.5px dashed var(--line);color:var(--muted);font-weight:600;margin-bottom:10px}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pics .wrap{position:relative}
+.pics img{width:74px;height:74px;object-fit:cover;border-radius:12px;background:var(--chip)}
+.pics .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--danger);
+  color:#fff;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+#view-lock{min-height:100dvh;display:none;align-items:center;justify-content:center;padding:24px}
+#view-lock.on{display:flex}
+.lockbox{width:100%;max-width:360px;text-align:center}
+.lockbox .logo{font-size:56px;margin-bottom:8px}
+.lockbox h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.lockbox p{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.5}
+.lockbox input{width:100%;padding:15px;border-radius:16px;border:1px solid var(--line);background:var(--card);
+  text-align:center;font-size:17px;outline:none;margin-bottom:12px}
+.err{color:var(--danger);font-size:13.5px;min-height:18px;margin-bottom:8px}
+
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow .lbl{font-weight:600;font-size:14.5px}
+.setrow .sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;gap:3px}
+.seg button{padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.switch{width:50px;height:30px;border-radius:99px;background:var(--chip);position:relative;transition:.2s;flex:none}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:23px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);
+  background:#1c1f26;color:#fff;padding:11px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:60;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<section id="view-lock" class="view on">
+  <div class="lockbox">
+    <div class="logo">👟</div>
+    <h2 id="lockTitle">Каталог обуви</h2>
+    <p id="lockHint">Введите пароль, чтобы открыть каталог</p>
+    <input id="lockPass" type="password" autocomplete="off" placeholder="Пароль">
+    <input id="lockPass2" type="password" autocomplete="off" placeholder="Повторите пароль" hidden>
+    <div class="err" id="lockErr"></div>
+    <button class="btn primary" id="lockGo">Открыть</button>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1>Моя обувь</h1>
+      <button class="iconbtn" id="btnTheme" title="Сменить тему">🌙</button>
+      <button class="iconbtn" id="btnSettings" title="Настройки">⚙️</button>
+    </div>
+    <div class="search">
+      <input id="search" type="search" placeholder="Поиск по названию или месту…" autocomplete="off">
+    </div>
+  </header>
+
+  <main id="view-grid" class="view on">
+    <div id="cards" class="cards"></div>
+    <div id="empty" class="empty" hidden>
+      <div class="big">👟</div>
+      Пока пусто. Нажмите «+», чтобы добавить первую пару — фото обуви, фото коробки и место, где она стоит.
+    </div>
+  </main>
+
+  <section id="view-detail" class="view"></section>
+
+  <button class="fab" id="fab" title="Добавить пару">+</button>
+</div>
+
+<div id="modal-edit" class="modal">
+  <div class="veil" data-close></div>
+  <div class="sheet">
+    <h2 id="editTitle">Новая пара</h2>
+    <div class="field"><label>Название *</label><input id="fName" placeholder="Например: кроссовки беговые"></div>
+    <div class="field"><label>Размер</label><input id="fSize" inputmode="numeric" placeholder="42"></div>
+    <div class="field"><label>Где лежит *</label><textarea id="fLoc" placeholder="Кладовка, верхняя полка, белая коробка №3"></textarea></div>
+    <div class="field"><label>Заметки</label><textarea id="fNotes" placeholder="Куплены в марте, стелька ортопедическая…"></textarea></div>
+    <div class="field"><label>Фото обуви</label>
+      <button class="filebtn" id="addShoe">＋ Добавить фото обуви</button>
+      <div class="pics" id="picsShoe"></div>
+      <input type="file" id="fileShoe" accept="image/*" multiple hidden>
+    </div>
+    <div class="field"><label>Фото коробки (с нескольких ракурсов)</label>
+      <button class="filebtn" id="addBox">📷 Сфотографировать коробку</button>
+      <div class="pics" id="picsBox"></div>
+      <input type="file" id="fileBox" accept="image/*" capture="environment" multiple hidden>
+    </div>
+    <div class="err" id="editErr"></div>
+    <button class="btn primary" id="saveBtn">Сохранить</button>
+    <button class="btn" data-close>Отмена</button>
+  </div>
+</div>
+
+<div id="modal-settings" class="modal">
+  <div class="veil" data-close></div>
+  <div class="sheet">
+    <h2>Настройки</h2>
+    <div class="setrow">
+      <div><div class="lbl">Тема</div></div>
+      <div class="seg" id="themeSeg">
+        <button data-t="light">☀️ Светлая</button>
+        <button data-t="dark">🌙 Тёмная</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div><div class="lbl">Автосинхронизация</div>
+        <div class="sub">Сохранения и удаление сразу отправляются в репозиторий (нужен токен).</div></div>
+      <div class="switch" id="swAuto"></div>
+    </div>
+    <div class="setrow">
+      <div class="lbl" style="flex:1">Репозиторий для синхронизации
+        <div class="sub">формат: ник/репозиторий</div></div>
+    </div>
+    <div class="field"><input id="setRepo" placeholder="username/shoes-catalog" autocomplete="off"></div>
+    <div class="field"><label>Токен GitHub (только у вас, для записи)</label>
+      <input id="setToken" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+    <button class="btn" id="btnPull">Скачать данные из репозитория</button>
+    <button class="btn" id="btnPush">Отправить данные в репозиторий</button>
+    <div class="setrow" style="margin-top:8px">
+      <div><div class="lbl">Сменить пароль</div>
+        <div class="sub">Текущий пароль также шифрует данные при синхронизации.</div></div>
+    </div>
+    <div class="field"><input id="oldPass" type="password" placeholder="Текущий пароль"></div>
+    <div class="field"><input id="newPass" type="password" placeholder="Новый пароль"></div>
+    <div class="field"><input id="newPass2" type="password" placeholder="Повторите новый"></div>
+    <button class="btn" id="btnPass">Сменить пароль</button>
+    <div class="setrow" style="margin-top:8px">
+      <div><div class="lbl">Резервная копия</div>
+        <div class="sub">Файл без шифрования — храните в надёжном месте.</div></div>
+    </div>
+    <button class="btn" id="btnExport">Скачать копию (JSON)</button>
+    <button class="btn" id="btnImport">Восстановить из копии</button>
+    <input type="file" id="fileImport" accept=".json" hidden>
+    <button class="btn danger" id="btnLock">Заблокировать</button>
+    <button class="btn" data-close>Закрыть</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const SALT='shoes-catalog-v1';
+const $=s=>document.querySelector(s);
+let state={pairs:[],deleted:[]};
+let sessionPass=null, editingId=null, pushTimer=null;
+let draft={shoe:[],box:[]};
+
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('shoes-db',1);
+  r.onupgradeneeded=e=>e.target.result.createObjectStore('pairs',{keyPath:'id'});
+  r.onsuccess=e=>res(e.target.result);r.onerror=()=>rej(r.error);});}
+async function dbAll(){const d=await openDB();return new Promise(res=>{const q=d.transaction('pairs').objectStore('pairs').getAll();q.onsuccess=()=>res(q.result||[]);});}
+async function dbPutAll(list){const d=await openDB();return new Promise(res=>{const t=d.transaction('pairs','readwrite');const st=t.objectStore('pairs');st.clear();list.forEach(p=>st.put(p));t.oncomplete=res;});}
+async function dbPut(p){const d=await openDB();return new Promise(res=>{const t=d.transaction('pairs','readwrite');t.objectStore('pairs').put(p);t.oncomplete=res;});}
+async function dbDel(id){const d=await openDB();return new Promise(res=>{const t=d.transaction('pairs','readwrite');t.objectStore('pairs').delete(id);t.oncomplete=res;});}
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+':'+s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function compress(file){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    res(c.toDataURL('image/jpeg',.82));};img.onerror=rej;img.src=url;});}
+
+async function deriveKey(pass){const te=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode(SALT),iterations:120000,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encJSON(obj,pass){const key=await deriveKey(pass);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const buf=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  const b=x=>{let s='';for(let i=0;i<x.length;i+=0x8000)s+=String.fromCharCode.apply(null,x.subarray(i,i+0x8000));return btoa(s);};
+  return {format:'shoes-encrypted-v1',iv:b(iv),data:b(new Uint8Array(buf))};}
+async function decJSON(pkg,pass){try{const key=await deriveKey(pass);
+  const u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(pkg.iv)},key,u(pkg.data));
+  return JSON.parse(new TextDecoder().decode(buf));}catch(e){return null;}}
+
+const repo=()=>($('#setRepo')?$('#setRepo').value.trim():'')||new URLSearchParams(location.search).get('sync')||'';
+const ghTok=()=>localStorage.getItem('shoes_token')||'';
+function ghHeaders(auth){const h={Accept:'application/vnd.github+json'};if(auth&&ghTok())h.Authorization='Bearer '+ghTok();return h;}
+const apiURL=()=>'https://api.github.com/repos/'+repo()+'/contents/data/catalog.json';
+const rawURL=()=>'https://raw.githubusercontent.com/'+repo()+'/main/data/catalog.json';
+
+async function pullData(){
+  if(!repo())throw new Error('Укажите репозиторий в формате ник/репозиторий');
+  const r=await fetch(rawURL()+'?t='+Date.now(),{headers:ghHeaders(true)});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error('GitHub ответил ошибкой '+r.status);
+  const pkg=await r.json();
+  if(!pkg||!pkg.format)throw new Error('Файл в репозитории не зашифрован этим приложением');
+  const data=await decJSON(pkg,sessionPass);
+  if(!data)throw new Error('Не удалось расшифровать — неверный пароль каталога');
+  return data;
+}
+async function pushData(){
+  if(!repo()||!ghTok()||!sessionPass)return false;
+  const pkg=await encJSON({pairs:state.pairs,deleted:state.deleted,updated:Date.now()},sessionPass);
+  const body=b64(JSON.stringify(pkg));
+  let sha=null;const g=await fetch(apiURL(),{headers:ghHeaders(true)});
+  if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('Не удалось прочитать файл: HTTP '+g.status);
+  const r=await fetch(apiURL(),{method:'PUT',headers:{...ghHeaders(true),'Content-Type':'application/json'},
+    body:JSON.stringify({message:'Обновление каталога обуви',content:body,sha})});
+  if(!r.ok)throw new Error('Не удалось отправить: HTTP '+r.status);
+  return true;
+}
+function b64(str){const e=new TextEncoder().encode(str);let bin='';const CH=0x8000;
+  for(let i=0;i<e.length;i+=CH)bin+=String.fromCharCode.apply(null,e.subarray(i,i+CH));return btoa(bin);}
+
+function mergeRemote(data){
+  const del=new Set([...(data.deleted||[]),...state.deleted]);
+  const byId=new Map(state.pairs.map(p=>[p.id,p]));
+  for(const p of (data.pairs||[])){
+    if(del.has(p.id))continue;
+    const loc=byId.get(p.id);
+    if(!loc||(p.updatedAt||0)>(loc.updatedAt||0))byId.set(p.id,p);
+  }
+  state.pairs=[...byId.values()].filter(p=>!del.has(p.id));
+  state.deleted=[...del];
+  localStorage.setItem('shoes_deleted',JSON.stringify(state.deleted));
+}
+async function persistAll(){await dbPutAll(state.pairs);}
+
+let autoSync=localStorage.getItem('shoes_auto')!=='0';
+async function doPull(silent){
+  try{const data=await pullData();
+    if(data){const before=JSON.stringify(state);mergeRemote(data);
+      await persistAll();renderCards();
+      if(!silent&&JSON.stringify(state)!==before)toast('Данные обновлены из репозитория');}
+    return true;
+  }catch(e){if(!silent)toast(e.message);return false;}
+}
+function schedulePush(){
+  if(!autoSync||!ghTok()||!repo())return;
+  clearTimeout(pushTimer);pushTimer=setTimeout(async()=>{
+    try{await pushData();}catch(e){toast('Синхронизация не удалась: '+e.message);}
+  },4000);
+}
+
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('shoes_theme',t);
+  $('#metaTheme').content=t==='dark'?'#0e1013':'#f2f4f7';$('#btnTheme').textContent=t==='dark'?'☀️':'🌙';
+  $$('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
+const $$=s=>[...document.querySelectorAll(s)];
+
+async function unlock(pass){
+  const hash=localStorage.getItem('shoes_pass_hash');
+  if(!hash){
+    if(pass.length<4){$('#lockErr').textContent='Пароль от 4 символов';return;}
+    if(pass!==$('#lockPass2').value){$('#lockErr').textContent='Пароли не совпадают';return;}
+    localStorage.setItem('shoes_pass_hash',await sha256(pass));
+    sessionPass=pass;sessionStorage.setItem('shoes_unlocked','1');enterApp();return;
+  }
+  if(await sha256(pass)===hash){
+    sessionPass=pass;sessionStorage.setItem('shoes_unlocked','1');$('#lockErr').textContent='';enterApp();
+  }else{$('#lockErr').textContent='Неверный пароль';}
+}
+async function enterApp(){
+  $('#view-lock').classList.remove('on');$('#app').hidden=false;
+  state.pairs=await dbAll();renderCards();
+  if(repo())doPull(true);
+}
+
+function cardHTML(p){
+  const ph=p.shoe&&p.shoe[0];
+  return '<div class="card" data-id="'+p.id+'"><div class="ph">'+
+    (ph?'<img src="'+ph+'" alt="">':'👟')+'</div><div class="body">'+
+    '<div class="name">'+esc(p.name)+'</div><div class="meta">'+
+    (p.size?'<span class="chip">р. '+esc(p.size)+'</span>':'')+
+    (p.location?'<span class="chip loc">'+esc(p.location)+'</span>':'')+
+    '</div></div></div>';
+}
+function renderCards(){
+  const q=($('#search').value||'').toLowerCase().trim();
+  const list=state.pairs.filter(p=>!q||(p.name+' '+(p.location||'')+' '+(p.notes||'')).toLowerCase().includes(q))
+    .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $('#cards').innerHTML=list.map(cardHTML).join('');
+  $('#empty').hidden=list.length>0;
+}
+function openDetail(id){
+  const p=state.pairs.find(x=>x.id===id);if(!p)return;
+  editingId=id;
+  $('#view-detail').innerHTML=
+    '<div class="dbar"><button class="iconbtn" id="dBack">←</button>'+
+    '<div class="title">'+esc(p.name)+'</div>'+
+    '<button class="iconbtn" id="dEdit">✏️</button>'+
+    '<button class="iconbtn" id="dDel">🗑️</button></div>'+
+    '<div class="dbody">'+
+    '<div class="gallery">'+(p.box||[]).map(s=>'<img src="'+s+'" alt="Коробка">').join('')+'</div>'+
+    (p.box&&p.box.length>1?'<p style="color:var(--muted);font-size:12.5px;margin-top:8px">Фото коробки — листайте вбок</p>':'')+
+    '<div class="sec"><h3>Где лежит</h3><div class="where">'+esc(p.location||'Не указано')+'</div></div>'+
+    (p.size?'<div class="sec"><h3>Размер</h3><div class="notes">'+esc(p.size)+'</div></div>':'')+
+    (p.notes?'<div class="sec"><h3>Заметки</h3><div class="notes">'+esc(p.notes)+'</div></div>':'')+
+    ((p.shoe&&p.shoe.length)?'<div class="sec"><h3>Обувь</h3><div class="grid2">'+p.shoe.map(s=>'<img src="'+s+'" alt="">').join('')+'</div></div>':'')+
+    '</div>';
+  showView('detail');
+  $('#dBack').onclick=()=>showView('grid');
+  $('#dEdit').onclick=()=>openEdit(p);
+  $('#dDel').onclick=async()=>{
+    if(!confirm('Удалить пару «'+p.name+'»?'))return;
+    state.deleted.push(p.id);state.pairs=state.pairs.filter(x=>x.id!==id);
+    await dbDel(id);localStorage.setItem('shoes_deleted',JSON.stringify(state.deleted));
+    showView('grid');renderCards();schedulePush();toast('Удалено');};
+}
+function showView(v){
+  $('#view-grid').classList.toggle('on',v==='grid');
+  $('#view-detail').classList.toggle('on',v==='detail');
+  $('#fab').style.display=v==='grid'?'grid':'none';
+  window.scrollTo(0,0);
+}
+
+function openEdit(p){
+  editingId=p?p.id:null;
+  draft={shoe:p&&p.shoe?[...p.shoe]:[],box:p&&p.box?[...p.box]:[]};
+  $('#editTitle').textContent=p?'Редактирование':'Новая пара';
+  $('#fName').value=p?p.name:'';$('#fSize').value=p?p.size||'':'';
+  $('#fLoc').value=p?p.location||'':'';$('#fNotes').value=p?p.notes||'':'';
+  $('#editErr').textContent='';renderPics();openModal('#modal-edit');
+}
+function renderPics(){
+  const mk=(arr,el)=>$(el).innerHTML=arr.map((s,i)=>'<div class="wrap"><img src="'+s+'"><button class="x" data-k="'+el+'" data-i="'+i+'">✕</button></div>').join('');
+  mk(draft.shoe,'#picsShoe');mk(draft.box,'#picsBox');
+  $$('.pics .x').forEach(b=>b.onclick=()=>{draft[b.dataset.k==='picsShoe'?'shoe':'box'].splice(+b.dataset.i,1);renderPics();});
+}
+async function savePair(){
+  const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim();
+  if(!name){$('#editErr').textContent='Укажите название';return;}
+  if(!loc){$('#editErr').textContent='Укажите, где лежит коробка';return;}
+  const old=state.pairs.find(x=>x.id===editingId);
+  const p={id:editingId||uid(),name,size:$('#fSize').value.trim(),location:loc,
+    notes:$('#fNotes').value.trim(),shoe:draft.shoe,box:draft.box,updatedAt:Date.now()};
+  if(old)state.pairs=state.pairs.filter(x=>x.id!==p.id);
+  state.pairs.push(p);await dbPut(p);
+  closeModal('#modal-edit');renderCards();schedulePush();toast('Сохранено');
+}
+
+function openModal(sel){$(sel).classList.add('on');}
+function closeModal(sel){$(sel).classList.remove('on');}
+document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.close!==undefined)closeModal('#'+e.target.closest('.modal').id);});
+
+function openSettings(){
+  $('#setRepo').value=localStorage.getItem('shoes_repo')||new URLSearchParams(location.search).get('sync')||'';
+  $('#setToken').value=ghTok();
+  $('#swAuto').classList.toggle('on',autoSync);
+  openModal('#modal-settings');
+}
+async function saveSettings(){
+  localStorage.setItem('shoes_repo',$('#setRepo').value.trim());
+  localStorage.setItem('shoes_token',$('#setToken').value.trim());
+}
+$('#swAuto').onclick=()=>{autoSync=!autoSync;localStorage.setItem('shoes_auto',autoSync?'1':'0');$('#swAuto').classList.toggle('on',autoSync);};
+
+$('#lockGo').onclick=()=>unlock($('#lockPass').value);
+$('#lockPass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock($('#lockPass').value);});
+$('#btnTheme').onclick=toggleTheme;
+$('#themeSeg').addEventListener('click',e=>{if(e.target.dataset.t)setTheme(e.target.dataset.t);});
+$('#btnSettings').onclick=openSettings;
+$('#fab').onclick=()=>openEdit(null);
+$('#search').addEventListener('input',renderCards);
+$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(c.dataset.id);});
+$('#saveBtn').onclick=savePair;
+$('#addShoe').onclick=()=>$('#fileShoe').click();
+$('#addBox').onclick=()=>$('#fileBox').click();
+$('#fileShoe').onchange=async e=>{for(const f of e.target.files)draft.shoe.push(await compress(f));e.target.value='';renderPics();};
+$('#fileBox').onchange=async e=>{for(const f of e.target.files)draft.box.push(await compress(f));e.target.value='';renderPics();};
+
+$('#btnPull').onclick=async()=>{await saveSettings();toast('Загружаю…');const ok=await doPull(false);if(ok)closeModal('#modal-settings');};
+$('#btnPush').onclick=async()=>{
+  await saveSettings();
+  if(!ghTok()){toast('Вставьте токен с правом записи');return;}
+  toast('Отправляю…');
+  try{await pushData();toast('Отправлено в репозиторий');}catch(e){toast(e.message);}};
+
+$('#btnPass').onclick=async()=>{
+  const old=$('#oldPass').value,np=$('#newPass').value,np2=$('#newPass2').value;
+  if(await sha256(old)!==localStorage.getItem('shoes_pass_hash')){toast('Текущий пароль неверен');return;}
+  if(np.length<4){toast('Новый пароль от 4 символов');return;}
+  if(np!==np2){toast('Пароли не совпадают');return;}
+  localStorage.setItem('shoes_pass_hash',await sha256(np));
+  sessionPass=np;schedulePush();
+  setTimeout(async()=>{try{await pushData();}catch(e){}},300);
+  $('#oldPass').value=$('#newPass').value=$('#newPass2').value='';
+  toast('Пароль сменён, данные перешифрованы');};
+
+$('#btnExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify({pairs:state.pairs,deleted:state.deleted},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='obuv-backup.json';a.click();};
+$('#btnImport').onclick=()=>$('#fileImport').click();
+$('#fileImport').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());mergeRemote(data);await persistAll();renderCards();schedulePush();toast('Импортировано');}
+  catch(err){toast('Не удалось прочитать файл');}e.target.value='';};
+
+$('#btnLock').onclick=()=>{sessionPass=null;sessionStorage.removeItem('shoes_unlocked');
+  closeModal('#modal-settings');$('#app').hidden=true;
+  $('#lockPass').value='';$('#lockPass2').hidden=true;$('#lockTitle').textContent='Каталог заблокирован';
+  $('#lockGo').textContent='Открыть';$('#view-lock').classList.add('on');};
+
+(async function init(){
+  setTheme(localStorage.getItem('shoes_theme')||
+    (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  state.deleted=JSON.parse(localStorage.getItem('shoes_deleted')||'[]');
+  const hash=localStorage.getItem('shoes_pass_hash');
+  if(!hash){$('#lockTitle').textContent='Придумайте пароль';
+    $('#lockHint').textContent='Он защитит каталог и зашифрует данные при синхронизации. Запишите его — восстановить нельзя.';
+    $('#lockPass2').hidden=false;$('#lockGo').textContent='Создать';}
+  if(hash&&sessionStorage.getItem('shoes_unlocked')==='1'){enterApp();}
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
+</script>
+</body>
+</html>
