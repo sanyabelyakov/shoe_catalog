@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Каталог обуви</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#3a4862">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#f4f2ee; --card:#fff; --ink:#26221c; --muted:#8a8378;
+  --accent:#4a6da7; --accent-dark:#3a567f; --danger:#b23b3b;
+  --radius:14px; --shadow:0 2px 10px rgba(40,35,25,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.screen{display:none;min-height:100dvh}
+.screen.on{display:block}
+.hidden{display:none!important}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:1.4rem;margin:.2rem 0 .6rem}
+h3{font-size:1rem;margin:1.2rem 0 .5rem;color:var(--accent-dark)}
+p{margin:.4rem 0}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+
+/* шапка */
+.hdr{position:sticky;top:0;z-index:5;background:rgba(244,242,238,.92);backdrop-filter:blur(8px);
+  padding:.7rem max(1rem, env(safe-area-inset-left)) .7rem;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.hrow{display:flex;gap:.6rem;align-items:center}
+.hrow + .hrow{margin-top:.6rem}
+.hbtns{display:flex;gap:.4rem;margin-left:auto}
+.spacer{flex:1}
+
+/* карточки */
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;padding:1rem}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer}
+.card-img{aspect-ratio:4/3;background:#e9e5dd}
+.card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.card-img .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#b9b2a4}
+.card-body{padding:.55rem .7rem .7rem}
+.card-name{font-weight:600;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-loc{font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:3rem 1rem}
+
+/* кнопки и поля */
+button{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid #d8d2c6;
+  background:#fff;color:var(--ink);border-radius:10px;padding:.65rem 1rem;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{background:#fff;border-color:var(--danger);color:var(--danger)}
+.btn.ghost{background:transparent}
+.btn.small{padding:.35rem .7rem;font-size:.85rem}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap}
+.iconbtn{border:none;background:transparent;font-size:1.2rem;cursor:pointer;padding:.3rem .45rem;border-radius:8px;color:var(--ink)}
+.iconbtn:active{background:rgba(0,0,0,.06)}
+input,select,textarea{font:inherit;width:100%;padding:.6rem .7rem;border:1px solid #d8d2c6;border-radius:10px;background:#fff;color:var(--ink)}
+label{display:block;font-size:.85rem;font-weight:600;margin:.7rem 0 .25rem}
+label input,label select,label textarea{margin-top:.25rem;font-weight:400}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.form{padding:.4rem 1rem 2rem;max-width:640px}
+.page{padding:.4rem 1rem 3rem;max-width:640px}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.6rem;
+  background:rgba(244,242,238,.95);backdrop-filter:blur(8px);padding:.6rem 1rem;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+
+/* детали */
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem}
+.chip{background:#e8e3d8;border-radius:999px;padding:.2rem .7rem;font-size:.8rem}
+.strip{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin}
+.thumb{width:130px;height:98px;object-fit:cover;border-radius:10px;flex:0 0 auto;cursor:zoom-in;background:#e9e5dd}
+.loc{white-space:pre-wrap;background:#fbf9f4;border:1px solid #e8e3d8;border-radius:10px;padding:.7rem .9rem}
+
+/* предпросмотр фото в форме */
+.pv-grid{display:flex;flex-wrap:wrap;gap:.5rem}
+.pv{position:relative;width:84px;height:84px}
+.pv img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.pv-x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:none;
+  background:rgba(38,34,28,.85);color:#fff;font-size:.9rem;line-height:1;cursor:pointer}
+
+/* просмотр фото */
+.viewer{position:fixed;inset:0;z-index:100;background:rgba(12,11,9,.94);display:none;align-items:center;justify-content:center}
+.viewer.on{display:flex}
+.viewer img{max-width:92vw;max-height:80vh;border-radius:6px}
+.vclose{position:absolute;top:calc(.8rem + env(safe-area-inset-top));right:1rem;background:none;border:none;color:#fff;font-size:1.6rem}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;
+  color:#fff;font-size:2rem;padding:.4rem .7rem;border-radius:10px;cursor:pointer}
+.vnav.left{left:.4rem}.vnav.right{right:.4rem}
+.vcount{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#cfc9be;font-size:.85rem}
+
+/* вход и настройка */
+.center{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100dvh;padding:1.5rem}
+.gate-box{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:1.6rem;width:100%;max-width:360px}
+.gate-box h1{text-align:center}
+.gate-box .btn{width:100%;margin-top:1rem}
+.err{color:var(--danger);font-size:.85rem;min-height:1.2em;margin-top:.6rem}
+
+/* прочее */
+#toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:#26221c;color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.88rem;opacity:0;
+  pointer-events:none;transition:opacity .25s;z-index:200;max-width:90vw;text-align:center}
+#toast.show{opacity:.96}
+.share{background:#fbf9f4;border:1px solid #e8e3d8;border-radius:10px;padding:.7rem .9rem;margin-top:.8rem;word-break:break-all}
+.share a{color:var(--accent-dark)}
+</style>
+</head>
+<body>
+
+<!-- ВХОД ПО ПАРОЛЮ -->
+<div id="gate" class="screen">
+  <div class="center">
+    <div class="gate-box">
+      <h1>👟 Каталог обуви</h1>
+      <p class="muted" style="text-align:center">Введите пароль</p>
+      <form id="gateForm">
+        <label>Пароль<input id="gatePass" type="password" autocomplete="current-password"></label>
+        <button class="btn primary" type="submit">Открыть</button>
+        <p id="gateErr" class="err"></p>
+      </form>
+      <p class="muted small" style="text-align:center">Пароль известен только тем, кому его сообщили.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ПЕРВЫЙ ЗАПУСК -->
+<div id="setup" class="screen">
+  <div class="center">
+    <div class="gate-box">
+      <h1>👟 Каталог обуви</h1>
+      <p id="setupHint" class="muted small" style="text-align:center">Придумайте пароль — он защитит каталог.</p>
+      <form id="setupForm">
+        <label>Придумайте пароль<input id="s-pass" type="password"></label>
+        <label>Повторите пароль<input id="s-pass2" type="password"></label>
+        <label>Репозиторий для синхронизации (владелец/имя)<input id="s-repo" placeholder="ivan/shoes"></label>
+        <div class="row2">
+          <label>Ветка<input id="s-branch" placeholder="main"></label>
+          <label>Файл данных<input id="s-path" placeholder="data/catalog.json"></label>
+        </div>
+        <label>Токен GitHub<input id="s-token" type="password" placeholder="github_pat_…"></label>
+        <p class="muted small">Репозиторий и токен можно заполнить позже в настройках — тогда каталог будет работать офлайн, а синхронизацию настроите, когда будете готовы.</p>
+        <button class="btn primary" type="submit">Начать</button>
+        <p id="setupErr" class="err"></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ ЭКРАН -->
+<div id="app" class="screen">
+  <header class="hdr">
+    <div class="hrow">
+      <h1>👟 Каталог обуви</h1>
+      <div class="hbtns">
+        <button class="iconbtn" data-act="open-settings" title="Настройки">⚙</button>
+        <button class="iconbtn" data-act="lock" title="Заблокировать">🔒</button>
+      </div>
+    </div>
+    <div class="hrow">
+      <input id="search" placeholder="Поиск по названию, месту…">
+      <button class="btn primary" data-act="new">＋</button>
+    </div>
+  </header>
+  <div id="grid"></div>
+</div>
+
+<!-- ПРОСМОТР ПАРЫ -->
+<div id="detail" class="screen"></div>
+
+<!-- РЕДАКТОР -->
+<div id="editor" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" data-act="cancel-edit">‹ Назад</button>
+    <b id="editorTitle">Новая пара</b>
+  </div>
+  <form id="editorForm" class="form">
+    <label>Название<input id="f-name" required placeholder="Например: ботинки зимние"></label>
+    <div class="row2">
+      <label>Бренд / модель<input id="f-brand" placeholder="ECCO…"></label>
+      <label>Размер<input id="f-size" placeholder="42"></label>
+    </div>
+    <div class="row2">
+      <label>Цвет<input id="f-color" placeholder="чёрные"></label>
+      <label>Сезон
+        <select id="f-season">
+          <option value="">—</option>
+          <option>Круглый год</option>
+          <option>Лето</option>
+          <option>Зима</option>
+          <option>Демисезон</option>
+        </select>
+      </label>
+    </div>
+    <label>Где лежит<input id="f-loc" placeholder="Кладовка, стеллаж 2, синяя коробка с надписью «зима»"></label>
+    <label>Фото обуви<input type="file" id="f-pair" accept="image/*" multiple></label>
+    <div id="pairPrev" class="pv-grid"></div>
+    <label>Фото коробки (несколько ракурсов)<input type="file" id="f-box" accept="image/*" multiple></label>
+    <div id="boxPrev" class="pv-grid"></div>
+    <label>Заметки<textarea id="f-notes" rows="2" placeholder="Куплены тогда-то, куда переложили и т.д."></textarea></label>
+    <div class="btnrow" style="margin-top:1rem">
+      <button class="btn primary" type="submit">Сохранить</button>
+      <button class="btn ghost" type="button" data-act="cancel-edit">Отмена</button>
+    </div>
+  </form>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div id="settings" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" data-act="back" data-to="app">‹ Назад</button>
+    <b>Настройки</b>
+  </div>
+  <div class="page form">
+    <h3>Синхронизация через GitHub</h3>
+    <label>Репозиторий (владелец/имя)<input id="t-repo" placeholder="ivan/shoes"></label>
+    <div class="row2">
+      <label>Ветка<input id="t-branch" placeholder="main"></label>
+      <label>Файл данных<input id="t-path" placeholder="data/catalog.json"></label>
+    </div>
+    <label>Токен GitHub (fine-grained, Contents: Read and write)<input id="t-token" type="password" placeholder="github_pat_…"></label>
+    <div class="btnrow" style="margin-top:.8rem">
+      <button class="btn primary" data-act="save-settings">Сохранить</button>
+      <button class="btn" data-act="sync">Синхронизировать</button>
+    </div>
+    <div id="shareBox" class="share hidden">
+      <p class="small" style="margin:0 0 .3rem"><b>Ссылка для близких</b> — откройте её на другом телефоне, введите пароль каталога:</p>
+      <p class="small" style="margin:0 0 .4rem"><a id="shareLink"></a></p>
+      <button class="btn small" data-act="copy-link">Скопировать ссылку</button>
+    </div>
+    <p class="muted small">Токен хранится только на вашем устройстве и уходит только на api.github.com. Данные и фото — в файле <code>data/catalog.json</code> в вашем репозитории.</p>
+    <p class="muted small">Последняя синхронизация: <span id="lastSync">—</span></p>
+
+    <h3>Резервная копия</h3>
+    <div class="btnrow">
+      <button class="btn" data-act="export">Скачать копию</button>
+      <label class="btn ghost">Загрузить копию<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+    </div>
+
+    <h3>Пароль</h3>
+    <label>Текущий пароль<input id="pw-old" type="password"></label>
+    <div class="row2">
+      <label>Новый пароль<input id="pw-new" type="password"></label>
+      <label>Повторите<input id="pw-new2" type="password"></label>
+    </div>
+    <button class="btn" data-act="change-pass">Сменить пароль</button>
+  </div>
+</div>
+
+<!-- ПРОСМОТР ФОТО -->
+<div id="viewer" class="viewer">
+  <button class="vclose" data-act="viewer-close">✕</button>
+  <button class="vnav left" data-act="viewer-prev">‹</button>
+  <img id="viewerImg" alt="">
+  <div id="viewerCount" class="vcount"></div>
+  <button class="vnav right" data-act="viewer-next">›</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= утилиты ================= */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowMs = () => Date.now();
+function toast(msg, ms) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach(e => e.classList.remove('on'));
+  $('#' + id).classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+/* ================= IndexedDB ================= */
+let dbp;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    const rq = indexedDB.open('shoe-catalog', 1);
+    rq.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+    };
+    rq.onsuccess = e => res(e.target.result);
+    rq.onerror = () => rej(rq.error);
+  });
+  return dbp;
+}
+function req(store, mode, fn) {
+  return db().then(d => new Promise((res, rej) => {
+    const tx = d.transaction(store, mode);
+    const r = fn(tx.objectStore(store));
+    tx.oncomplete = () => res(r && r._v !== undefined ? r._v : r.result);
+    tx.onerror = () => rej(tx.error);
+  }));
+}
+const idbAll  = () => req('items', 'readonly', st => st.getAll());
+const idbPut  = it => req('items', 'readwrite', st => st.put(it));
+const metaGet = k => req('meta', 'readonly', st => st.get(k));
+const metaSet = (k, v) => req('meta', 'readwrite', st => st.put(v, k));
+async function saveAll() {
+  const d = await db();
+  await new Promise((res, rej) => {
+    const tx = d.transaction('items', 'readwrite');
+    const st = tx.objectStore('items');
+    st.clear();
+    for (const it of ITEMS) st.put(it);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ================= состояние ================= */
+let ITEMS = [];          // все записи, включая удалённые (надгробия для синхронизации)
+let editing = null;
+let viewerList = [], viewerIdx = 0;
+
+const active = () => ITEMS.filter(i => !i.deleted).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+function mergeItems(a, b) {
+  const m = new Map();
+  for (const it of a) m.set(it.id, it);
+  for (const it of b) {
+    const l = m.get(it.id);
+    if (!l || Number(it.updatedAt || 0) > Number(l.updatedAt || 0)) m.set(it.id, it);
+  }
+  return [...m.values()];
+}
+
+/* ================= настройки ================= */
+const SET_KEY = 'shoe_catalog_settings';
+function getSettings() { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } }
+function setSettings(s) { localStorage.setItem(SET_KEY, JSON.stringify(s)); }
+function seedFromUrl() {
+  const p = new URLSearchParams(location.search);
+  const sync = p.get('sync');
+  if (!sync) return;
+  const s = getSettings();
+  if (!s.repo) {
+    s.repo = sync;
+    s.branch = p.get('branch') || 'main';
+    s.path = p.get('path') || 'data/catalog.json';
+    setSettings(s);
+  }
+}
+
+/* ================= пароль ================= */
+async function sha256hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const hashPass = (pass, salt) => sha256hex(salt + ':' + pass);
+async function checkPass(pass) {
+  const a = await metaGet('auth');
+  if (!a) return true;
+  return (await hashPass(pass, a.salt)) === a.hash;
+}
+
+/* ================= GitHub-синхронизация ================= */
+function b64ToUtf8(b64) {
+  const bin = atob(b64.replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = ''; const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+const ghPath = s => (s.path || 'data/catalog.json').split('/').map(encodeURIComponent).join('/');
+async function ghGet() {
+  const s = getSettings();
+  if (!s.repo) return null;
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if (s.token) headers.Authorization = 'Bearer ' + s.token;
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(s.repo) + '/contents/' + ghPath(s) + '?ref=' + encodeURIComponent(s.branch || 'main');
+  const r = await fetch(url, { headers });
+  if (r.status === 404) return null;
+  if (r.status === 401 || r.status === 403) throw new Error('доступ к репозиторию запрещён (проверьте токен)');
+  if (!r.ok) throw new Error('GitHub API: ' + r.status);
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(b64ToUtf8(j.content)) };
+}
+async function ghPut(dataObj) {
+  const s = getSettings();
+  const headers = { 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+  if (s.token) headers.Authorization = 'Bearer ' + s.token;
+  let sha = null;
+  try { const cur = await ghGet(); sha = cur && cur.sha; } catch (e) {}
+  const body = { message: 'sync ' + new Date().toISOString(), content: utf8ToB64(JSON.stringify(dataObj)) };
+  if (sha) body.sha = sha;
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(s.repo) + '/contents/' + ghPath(s);
+  const r = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+  if (!r.ok) {
+    if (r.status === 401 || r.status === 403) throw new Error('нет прав на запись (проверьте токен)');
+    throw new Error('GitHub API: ' + r.status);
+  }
+}
+async function syncNow(silent) {
+  const s = getSettings();
+  if (!s.repo) { if (!silent) toast('Сначала настройте синхронизацию'); return; }
+  if (!s.token) { if (!silent) toast('Для синхронизации нужен токен — см. настройки'); return; }
+  try {
+    const remote = await ghGet();
+    if (remote && remote.data) {
+      ITEMS = mergeItems(ITEMS, remote.data.items || []);
+      await saveAll();
+      if (remote.data.auth) await metaSet('auth', remote.data.auth);
+    }
+    const auth = await metaGet('auth');
+    await ghPut({ version: 1, auth: auth || null, updatedAt: nowMs(), items: ITEMS });
+    await metaSet('lastSync', nowMs());
+    if (!silent) toast('Синхронизировано ✓');
+  } catch (e) {
+    toast('Синхронизация не удалась: ' + e.message, 5000);
+  }
+}
+
+/* ================= сжатие фото ================= */
+function compress(file, maxSide, q) {
+  maxSide = maxSide || 1280; q = q || 0.75;
+  return new Promise((res, rej) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      const k = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('не удалось прочитать фото')); };
+    img.src = url;
+  });
+}
+
+/* ================= экраны ================= */
+function enterApp() { render(); show('app'); }
+function showGate() { show('gate'); }
+function showSetup(prefilled) {
+  const s = getSettings();
+  if (prefilled || s.repo) {
+    $('#s-repo').value = s.repo || '';
+    $('#s-branch').value = s.branch || 'main';
+    $('#s-path').value = s.path || 'data/catalog.json';
+    $('#s-token').value = s.token || '';
+    $('#setupHint').textContent = 'Настройки синхронизации уже заполнены по ссылке — придумайте пароль каталога.';
+  }
+  show('setup');
+}
+
+/* ================= рендер каталога ================= */
+function render() {
+  const q = ($('#search').value || '').trim().toLowerCase();
+  const list = active().filter(i => !q ||
+    ((i.name || '') + ' ' + (i.brand || '') + ' ' + (i.location || '') + ' ' + (i.notes || '')).toLowerCase().includes(q));
+  $('#grid').innerHTML = list.map(cardHTML).join('') ||
+    '<p class="empty">Пока пусто.<br>Нажмите «＋», чтобы добавить первую пару.</p>';
+}
+function cardHTML(i) {
+  const ph = (i.pairPhotos || [])[0] || (i.boxPhotos || [])[0] || '';
+  const loc = (i.location || '').split('\n')[0].slice(0, 42);
+  return '<div class="card" data-act="card" data-id="' + i.id + '">' +
+    '<div class="card-img">' + (ph ? '<img src="' + ph + '" loading="lazy" alt="">' : '<div class="ph">👟</div>') + '</div>' +
+    '<div class="card-body"><div class="card-name">' + esc(i.name) + '</div>' +
+    '<div class="card-loc">📦 ' + esc(loc) + '</div></div></div>';
+}
+
+/* ================= просмотр пары ================= */
+function stripHTML(i, kind) {
+  const arr = kind === 'pair' ? (i.pairPhotos || []) : (i.boxPhotos || []);
+  return '<div class="strip">' + arr.map((p, k) =>
+    '<img class="thumb" src="' + p + '" data-act="thumb" data-id="' + i.id + '" data-kind="' + kind + '" data-k="' + k + '" alt="">'
+  ).join('') + '</div>';
+}
+function openDetail(id) {
+  const i = ITEMS.find(x => x.id === id && !x.deleted);
+  if (!i) return;
+  $('#detail').innerHTML =
+    '<div class="topbar">' +
+      '<button class="iconbtn" data-act="back" data-to="app">‹ Каталог</button>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn small" data-act="edit" data-id="' + i.id + '">Изменить</button>' +
+    '</div>' +
+    '<div class="page">' +
+      '<h2>' + esc(i.name) + '</h2>' +
+      '<div class="chips">' + [i.brand, i.size ? i.size + ' р-р' : '', i.color, i.season]
+        .filter(Boolean).map(c => '<span class="chip">' + esc(c) + '</span>').join('') + '</div>' +
+      '<h3>Обувь</h3>' + ((i.pairPhotos || []).length ? stripHTML(i, 'pair') : '<p class="muted">Фото не добавлены</p>') +
+      '<h3>📦 Коробка</h3>' + ((i.boxPhotos || []).length ? stripHTML(i, 'box') : '<p class="muted">Фото не добавлены</p>') +
+      '<h3>Где лежит</h3><p class="loc">' + (esc(i.location) || '—') + '</p>' +
+      (i.notes ? '<h3>Заметки</h3><p>' + esc(i.notes) + '</p>' : '') +
+      '<button class="btn danger" data-act="del" data-id="' + i.id + '" style="margin-top:1.5rem">Удалить пару</button>' +
+    '</div>';
+  show('detail');
+}
+
+/* ================= редактор ================= */
+function newItem() {
+  return { id: uid(), name: '', brand: '', size: '', color: '', season: '', location: '', notes: '',
+    pairPhotos: [], boxPhotos: [], deleted: false, updatedAt: nowMs() };
+}
+function openEditor(id) {
+  editing = id ? JSON.parse(JSON.stringify(ITEMS.find(i => i.id === id))) : newItem();
+  $('#editorTitle').textContent = id ? 'Редактирование' : 'Новая пара';
+  $('#f-name').value = editing.name || '';
+  $('#f-brand').value = editing.brand || '';
+  $('#f-size').value = editing.size || '';
+  $('#f-color').value = editing.color || '';
+  $('#f-season').value = editing.season || '';
+  $('#f-loc').value = editing.location || '';
+  $('#f-notes').value = editing.notes || '';
+  renderPreviews();
+  show('editor');
+}
+function renderPreviews() {
+  const mk = (arr, kind) => arr.map((p, k) =>
+    '<div class="pv"><img src="' + p + '" data-act="pv-view" data-kind="' + kind + '" data-k="' + k + '" alt="">' +
+    '<button type="button" class="pv-x" data-act="pv-del" data-kind="' + kind + '" data-k="' + k + '">✕</button></div>'
+  ).join('');
+  $('#pairPrev').innerHTML = mk(editing.pairPhotos, 'pair');
+  $('#boxPrev').innerHTML = mk(editing.boxPhotos, 'box');
+}
+async function addFiles(files, key) {
+  for (const f of files) {
+    try { editing[key].push(await compress(f)); }
+    catch (e) { toast('Одно фото не удалось обработать'); }
+  }
+  renderPreviews();
+}
+
+/* ================= просмотр фото ================= */
+function openViewerArr(arr, k) {
+  viewerList = arr; viewerIdx = k; renderViewer();
+  $('#viewer').classList.add('on');
+}
+function renderViewer() {
+  $('#viewerImg').src = viewerList[viewerIdx] || '';
+  $('#viewerCount').textContent = (viewerIdx + 1) + ' / ' + viewerList.length;
+}
+function closeViewer() { $('#viewer').classList.remove('on'); }
+
+/* ================= обработчики кликов ================= */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'card') { openDetail(el.dataset.id); }
+  else if (act === 'new') { openEditor(null); }
+  else if (act === 'edit') { openEditor(el.dataset.id); }
+  else if (act === 'del') {
+    const id = el.dataset.id;
+    if (!confirm('Удалить эту пару из каталога?')) return;
+    const i = ITEMS.find(x => x.id === id);
+    if (i) { i.deleted = true; i.updatedAt = nowMs(); await idbPut(i); render(); show('app'); syncNow(true); }
+  }
+  else if (act === 'back') { show(el.dataset.to || 'app'); }
+  else if (act === 'cancel-edit') { editing = null; show('app'); render(); }
+  else if (act === 'thumb') {
+    const id = el.dataset.id, kind = el.dataset.kind, k = +el.dataset.k;
+    const src = (editing && editing.id === id) ? editing : ITEMS.find(i => i.id === id);
+    if (src) openViewerArr(kind === 'pair' ? (src.pairPhotos || []) : (src.boxPhotos || []), k);
+  }
+  else if (act === 'pv-view') {
+    const k = +el.dataset.k;
+    openViewerArr(el.dataset.kind === 'pair' ? editing.pairPhotos : editing.boxPhotos, k);
+  }
+  else if (act === 'pv-del') {
+    const arr = el.dataset.kind === 'pair' ? editing.pairPhotos : editing.boxPhotos;
+    arr.splice(+el.dataset.k, 1); renderPreviews();
+  }
+  else if (act === 'viewer-close') { closeViewer(); }
+  else if (act === 'viewer-prev') { viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length; renderViewer(); }
+  else if (act === 'viewer-next') { viewerIdx = (viewerIdx + 1) % viewerList.length; renderViewer(); }
+  else if (act === 'lock') { sessionStorage.removeItem('unlocked'); showGate(); }
+  else if (act === 'open-settings') { fillSettings(); show('settings'); }
+  else if (act === 'save-settings') {
+    setSettings({
+      repo: $('#t-repo').value.trim(), branch: $('#t-branch').value.trim() || 'main',
+      path: $('#t-path').value.trim() || 'data/catalog.json', token: $('#t-token').value.trim()
+    });
+    toast('Настройки сохранены'); updateShare();
+  }
+  else if (act === 'sync') { await syncNow(false); fillSettings(); }
+  else if (act === 'copy-link') {
+    const link = $('#shareLink').textContent;
+    try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
+    catch (e) { toast('Скопируйте ссылку вручную'); }
+  }
+  else if (act === 'export') { doExport(); }
+  else if (act === 'change-pass') { await changePass(); }
+});
+
+/* формы */
+$('#gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (await checkPass($('#gatePass').value)) {
+    sessionStorage.setItem('unlocked', '1');
+    enterApp(); syncNow(true);
+  } else {
+    $('#gateErr').textContent = 'Неверный пароль';
+    $('#gatePass').value = '';
+  }
+});
+$('#setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p1 = $('#s-pass').value, p2 = $('#s-pass2').value, err = $('#setupErr');
+  if (p1.length < 4) { err.textContent = 'Пароль — минимум 4 символа'; return; }
+  if (p1 !== p2) { err.textContent = 'Пароли не совпадают'; return; }
+  setSettings({
+    repo: $('#s-repo').value.trim(), branch: $('#s-branch').value.trim() || 'main',
+    path: $('#s-path').value.trim() || 'data/catalog.json', token: $('#s-token').value.trim()
+  });
+  const salt = uid() + uid();
+  await metaSet('auth', { salt, hash: await hashPass(p1, salt) });
+  sessionStorage.setItem('unlocked', '1');
+  enterApp();
+  const s = getSettings();
+  if (s.repo && s.token) syncNow(true);
+});
+$('#editorForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!editing) return;
+  editing.name = $('#f-name').value.trim();
+  if (!editing.name) { toast('Укажите название'); return; }
+  editing.brand = $('#f-brand').value.trim();
+  editing.size = $('#f-size').value.trim();
+  editing.color = $('#f-color').value.trim();
+  editing.season = $('#f-season').value;
+  editing.location = $('#f-loc').value.trim();
+  editing.notes = $('#f-notes').value.trim();
+  editing.updatedAt = nowMs();
+  const idx = ITEMS.findIndex(i => i.id === editing.id);
+  if (idx >= 0) ITEMS[idx] = editing; else ITEMS.push(editing);
+  await idbPut(editing);
+  editing = null;
+  render(); show('app');
+  syncNow(true);
+});
+$('#f-pair').addEventListener('change', e => { addFiles(e.target.files, 'pairPhotos'); e.target.value = ''; });
+$('#f-box').addEventListener('change', e => { addFiles(e.target.files, 'boxPhotos'); e.target.value = ''; });
+$('#search').addEventListener('input', () => { clearTimeout($('#search')._h); $('#search')._h = setTimeout(render, 200); });
+
+/* просмотр фото: свайпы и клик по фону */
+let tx0 = null;
+const vEl = $('#viewer');
+vEl.addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; }, { passive: true });
+vEl.addEventListener('touchend', e => {
+  if (tx0 == null) return;
+  const dx = e.changedTouches[0].clientX - tx0; tx0 = null;
+  if (Math.abs(dx) > 40) {
+    if (dx < 0) viewerIdx = (viewerIdx + 1) % viewerList.length;
+    else viewerIdx = (viewerIdx - 1 + viewerList.length) % viewerList.length;
+    renderViewer();
+  }
+});
+vEl.addEventListener('click', e => { if (e.target === vEl) closeViewer(); });
+document.addEventListener('keydown', e => {
+  if (!$('#viewer').classList.contains('on')) return;
+  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'ArrowRight') document.querySelector('[data-act="viewer-next"]').click();
+  if (e.key === 'ArrowLeft') document.querySelector('[data-act="viewer-prev"]').click();
+});
+
+/* ================= настройки: доп. функции ================= */
+function fillSettings() {
+  const s = getSettings();
+  $('#t-repo').value = s.repo || '';
+  $('#t-branch').value = s.branch || 'main';
+  $('#t-path').value = s.path || 'data/catalog.json';
+  $('#t-token').value = s.token || '';
+  metaGet('lastSync').then(t => {
+    $('#lastSync').textContent = t ? new Date(t).toLocaleString('ru-RU') : '—';
+  });
+  updateShare();
+}
+function updateShare() {
+  const s = getSettings(), box = $('#shareBox');
+  if (!s.repo) { box.classList.add('hidden'); return; }
+  $('#shareLink').textContent = location.origin + location.pathname +
+    '?sync=' + encodeURIComponent(s.repo) +
+    '&branch=' + encodeURIComponent(s.branch || 'main') +
+    '&path=' + encodeURIComponent(s.path || 'data/catalog.json');
+  box.classList.remove('hidden');
+}
+async function changePass() {
+  const ok = await checkPass($('#pw-old').value);
+  if (!ok) { toast('Текущий пароль неверный'); return; }
+  const n1 = $('#pw-new').value, n2 = $('#pw-new2').value;
+  if (n1.length < 4) { toast('Новый пароль — минимум 4 символа'); return; }
+  if (n1 !== n2) { toast('Пароли не совпадают'); return; }
+  const salt = uid() + uid();
+  await metaSet('auth', { salt, hash: await hashPass(n1, salt) });
+  $('#pw-old').value = $('#pw-new').value = $('#pw-new2').value = '';
+  toast('Пароль изменён');
+  syncNow(true);
+}
+async function doExport() {
+  const payload = { version: 1, exportedAt: new Date().toISOString(), auth: await metaGet('auth'), items: ITEMS };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'shoe-catalog-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('#importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    ITEMS = mergeItems(ITEMS, data.items || []);
+    if (data.auth) await metaSet('auth', data.auth);
+    await saveAll(); render();
+    toast('Копия загружена');
+    syncNow(true);
+  } catch (err) { toast('Не удалось прочитать файл копии'); }
+});
+
+/* ================= запуск ================= */
+async function boot() {
+  seedFromUrl();
+  ITEMS = await idbAll();
+  const s = getSettings();
+  let localAuth = await metaGet('auth');
+  if (s.repo && navigator.onLine) {
+    try {
+      const r = await ghGet();
+      if (r && r.data) {
+        ITEMS = mergeItems(ITEMS, r.data.items || []);
+        await saveAll();
+        if (r.data.auth) { await metaSet('auth', r.data.auth); localAuth = r.data.auth; }
+        await metaSet('lastSync', nowMs());
+      }
+    } catch (e) { /* офлайн или ошибка — работаем с локальными данными */ }
+  }
+  if (sessionStorage.getItem('unlocked') && localAuth) { enterApp(); return; }
+  if (localAuth) showGate();
+  else if (s.repo) showSetup(true);
+  else showSetup(false);
+}
+boot();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('service-worker.js').catch(() => {});
+}
+</script>
+</body>
+</html>
